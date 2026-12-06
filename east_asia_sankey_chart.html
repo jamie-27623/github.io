@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>東亞各國移民美國流量變化 — 桑基圖 (1820–2022)</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      margin: 0;
+      padding: 32px 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      padding: 28px 32px;
+    }
+    h1 {
+      font-size: 1.5rem;
+      margin: 0 0 6px 0;
+      color: #0f172a;
+    }
+    .subtitle {
+      font-size: 0.95rem;
+      color: #64748b;
+      margin-bottom: 16px;
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f1f5f9;
+      padding: 12px 18px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    .period-label {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .total-label {
+      font-size: 1rem;
+      color: #334155;
+      font-weight: 600;
+    }
+    #sankeyChart {
+      width: 100%;
+      height: 460px;
+    }
+    .timeline-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 18px;
+      padding: 14px 18px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+    .btn-play {
+      padding: 8px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: #2563eb;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      min-width: 88px;
+      transition: background-color 0.2s;
+    }
+    .btn-play:hover {
+      background-color: #1d4ed8;
+    }
+    .btn-play.paused {
+      background-color: #16a34a;
+    }
+    .btn-play.paused:hover {
+      background-color: #15803d;
+    }
+    #timeSlider {
+      flex: 1;
+      cursor: pointer;
+    }
+    .source {
+      margin-top: 20px;
+      font-size: 0.875rem;
+      color: #475569;
+      text-align: right;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>東亞各國／地區移民至美國流量變化（1820–2022）</h1>
+    <div class="subtitle">桑基圖（Sankey Diagram）：動態呈現各時期東亞來源地移入美國之人數流量</div>
+
+    <div class="status-bar">
+      <div class="period-label">時間段：<span id="currentPeriod">-</span></div>
+      <div class="total-label">東亞移民總數：<span id="currentTotal">0</span> 人</div>
+    </div>
+
+    <div id="sankeyChart"></div>
+
+    <div class="timeline-controls">
+      <button id="toggleBtn" class="btn-play">暫停</button>
+      <input type="range" id="timeSlider" min="0" max="22" value="0" />
+      <span id="sliderIndex">1 / 23</span>
+    </div>
+
+    <div class="source">資料來源：美國國土安全部移民統計年鑑 2022</div>
+  </div>
+
+  <script>
+    const frames = [{"time": "1820 to 1829", "total": 3, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 3}]}, {"time": "1830 to 1839", "total": 8, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 8}]}, {"time": "1840 to 1849", "total": 32, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 32}]}, {"time": "1850 to 1859", "total": 35933, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 35933}]}, {"time": "1860 to 1869", "total": 54166, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "Japan", "itemStyle": {"color": "#2A9D8F"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 54028}, {"source": "Japan", "target": "美國 (United States)", "value": 138}]}, {"time": "1870 to 1879", "total": 133332, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "Japan", "itemStyle": {"color": "#2A9D8F"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 133139}, {"source": "Japan", "target": "美國 (United States)", "value": 193}]}, {"time": "1880 to 1889", "total": 67380, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "Japan", "itemStyle": {"color": "#2A9D8F"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 65797}, {"source": "Japan", "target": "美國 (United States)", "value": 1583}]}, {"time": "1890 to 1899", "total": 29266, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "Japan", "itemStyle": {"color": "#2A9D8F"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 15268}, {"source": "Japan", "target": "美國 (United States)", "value": 13998}]}, {"time": "1900 to 1909", "total": 159596, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "Japan", "itemStyle": {"color": "#2A9D8F"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 19884}, {"source": "Japan", "target": "美國 (United States)", "value": 139712}]}, {"time": "1910 to 1919", "total": 98041, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "Japan", "itemStyle": {"color": "#2A9D8F"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 20916}, {"source": "Japan", "target": "美國 (United States)", "value": 77125}]}, {"time": "1920 to 1929", "total": 72705, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "Japan", "itemStyle": {"color": "#2A9D8F"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 30648}, {"source": "Japan", "target": "美國 (United States)", "value": 42057}]}, {"time": "1930 to 1939", "total": 8557, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "Japan", "itemStyle": {"color": "#2A9D8F"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 5874}, {"source": "Japan", "target": "美國 (United States)", "value": 2683}]}, {"time": "1940 to 1949", "total": 17712, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "Japan", "itemStyle": {"color": "#2A9D8F"}}, {"name": "Korea (North & South)", "itemStyle": {"color": "#457B9D"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 16072}, {"source": "Japan", "target": "美國 (United States)", "value": 1557}, {"source": "Korea (North & South)", "target": "美國 (United States)", "value": 83}]}, {"time": "1950 to 1959", "total": 70151, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "Hong Kong", "itemStyle": {"color": "#F4A261"}}, {"name": "Japan", "itemStyle": {"color": "#2A9D8F"}}, {"name": "Korea (North & South)", "itemStyle": {"color": "#457B9D"}}, {"name": "Taiwan", "itemStyle": {"color": "#8338EC"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 8836}, {"source": "Hong Kong", "target": "美國 (United States)", "value": 13781}, {"source": "Japan", "target": "美國 (United States)", "value": 41968}, {"source": "Korea (North & South)", "target": "美國 (United States)", "value": 4845}, {"source": "Taiwan", "target": "美國 (United States)", "value": 721}]}, {"time": "1960 to 1969", "total": 164768, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "Hong Kong", "itemStyle": {"color": "#F4A261"}}, {"name": "Japan", "itemStyle": {"color": "#2A9D8F"}}, {"name": "Korea (North & South)", "itemStyle": {"color": "#457B9D"}}, {"name": "Taiwan", "itemStyle": {"color": "#8338EC"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 14060}, {"source": "Hong Kong", "target": "美國 (United States)", "value": 67047}, {"source": "Japan", "target": "美國 (United States)", "value": 40956}, {"source": "Korea (North & South)", "target": "美國 (United States)", "value": 27048}, {"source": "Taiwan", "target": "美國 (United States)", "value": 15657}]}, {"time": "1970 to 1979", "total": 512136, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "Hong Kong", "itemStyle": {"color": "#F4A261"}}, {"name": "Japan", "itemStyle": {"color": "#2A9D8F"}}, {"name": "Korea (North & South)", "itemStyle": {"color": "#457B9D"}}, {"name": "Taiwan", "itemStyle": {"color": "#8338EC"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 17627}, {"source": "Hong Kong", "target": "美國 (United States)", "value": 117350}, {"source": "Japan", "target": "美國 (United States)", "value": 52812}, {"source": "Korea (North & South)", "target": "美國 (United States)", "value": 241192}, {"source": "Taiwan", "target": "美國 (United States)", "value": 83155}]}, {"time": "1980 to 1989", "total": 768938, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "Hong Kong", "itemStyle": {"color": "#F4A261"}}, {"name": "Japan", "itemStyle": {"color": "#2A9D8F"}}, {"name": "Korea (North & South)", "itemStyle": {"color": "#457B9D"}}, {"name": "Taiwan", "itemStyle": {"color": "#8338EC"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 170897}, {"source": "Hong Kong", "target": "美國 (United States)", "value": 112132}, {"source": "Japan", "target": "美國 (United States)", "value": 44150}, {"source": "Korea (North & South)", "target": "美國 (United States)", "value": 322708}, {"source": "Taiwan", "target": "美國 (United States)", "value": 119051}]}, {"time": "1990 to 1999", "total": 837951, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "Hong Kong", "itemStyle": {"color": "#F4A261"}}, {"name": "Japan", "itemStyle": {"color": "#2A9D8F"}}, {"name": "Korea (North & South)", "itemStyle": {"color": "#457B9D"}}, {"name": "Taiwan", "itemStyle": {"color": "#8338EC"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 342058}, {"source": "Hong Kong", "target": "美國 (United States)", "value": 116894}, {"source": "Japan", "target": "美國 (United States)", "value": 66582}, {"source": "Korea (North & South)", "target": "美國 (United States)", "value": 179770}, {"source": "Taiwan", "target": "美國 (United States)", "value": 132647}]}, {"time": "2000 to 2009", "total": 1036261, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "Hong Kong", "itemStyle": {"color": "#F4A261"}}, {"name": "Japan", "itemStyle": {"color": "#2A9D8F"}}, {"name": "Korea (North & South)", "itemStyle": {"color": "#457B9D"}}, {"name": "Taiwan", "itemStyle": {"color": "#8338EC"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 591711}, {"source": "Hong Kong", "target": "美國 (United States)", "value": 57583}, {"source": "Japan", "target": "美國 (United States)", "value": 84552}, {"source": "Korea (North & South)", "target": "美國 (United States)", "value": 209758}, {"source": "Taiwan", "target": "美國 (United States)", "value": 92657}]}, {"time": "2010 to 2019", "total": 1048719, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "Hong Kong", "itemStyle": {"color": "#F4A261"}}, {"name": "Japan", "itemStyle": {"color": "#2A9D8F"}}, {"name": "Korea (North & South)", "itemStyle": {"color": "#457B9D"}}, {"name": "Taiwan", "itemStyle": {"color": "#8338EC"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 707314}, {"source": "Hong Kong", "target": "美國 (United States)", "value": 27341}, {"source": "Japan", "target": "美國 (United States)", "value": 59145}, {"source": "Korea (North & South)", "target": "美國 (United States)", "value": 201059}, {"source": "Taiwan", "target": "美國 (United States)", "value": 53860}]}, {"time": "2020", "total": 66718, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "Hong Kong", "itemStyle": {"color": "#F4A261"}}, {"name": "Japan", "itemStyle": {"color": "#2A9D8F"}}, {"name": "Korea (North & South)", "itemStyle": {"color": "#457B9D"}}, {"name": "Taiwan", "itemStyle": {"color": "#8338EC"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 39642}, {"source": "Hong Kong", "target": "美國 (United States)", "value": 2143}, {"source": "Japan", "target": "美國 (United States)", "value": 4153}, {"source": "Korea (North & South)", "target": "美國 (United States)", "value": 16021}, {"source": "Taiwan", "target": "美國 (United States)", "value": 4759}]}, {"time": "2021", "total": 70595, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "Hong Kong", "itemStyle": {"color": "#F4A261"}}, {"name": "Japan", "itemStyle": {"color": "#2A9D8F"}}, {"name": "Korea (North & South)", "itemStyle": {"color": "#457B9D"}}, {"name": "Taiwan", "itemStyle": {"color": "#8338EC"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 48072}, {"source": "Hong Kong", "target": "美國 (United States)", "value": 1602}, {"source": "Japan", "target": "美國 (United States)", "value": 4336}, {"source": "Korea (North & South)", "target": "美國 (United States)", "value": 12352}, {"source": "Taiwan", "target": "美國 (United States)", "value": 4233}]}, {"time": "2022", "total": 88447, "nodes": [{"name": "China", "itemStyle": {"color": "#E63946"}}, {"name": "Hong Kong", "itemStyle": {"color": "#F4A261"}}, {"name": "Japan", "itemStyle": {"color": "#2A9D8F"}}, {"name": "Korea (North & South)", "itemStyle": {"color": "#457B9D"}}, {"name": "Taiwan", "itemStyle": {"color": "#8338EC"}}, {"name": "美國 (United States)", "itemStyle": {"color": "#1E293B"}}], "links": [{"source": "China", "target": "美國 (United States)", "value": 62022}, {"source": "Hong Kong", "target": "美國 (United States)", "value": 2564}, {"source": "Japan", "target": "美國 (United States)", "value": 4248}, {"source": "Korea (North & South)", "target": "美國 (United States)", "value": 14899}, {"source": "Taiwan", "target": "美國 (United States)", "value": 4714}]}];
+    const chartDom = document.getElementById("sankeyChart");
+    const myChart = echarts.init(chartDom);
+
+    const periodEl = document.getElementById("currentPeriod");
+    const totalEl = document.getElementById("currentTotal");
+    const sliderEl = document.getElementById("timeSlider");
+    const sliderIdxEl = document.getElementById("sliderIndex");
+    const toggleBtn = document.getElementById("toggleBtn");
+
+    let currentIdx = 0;
+    let isPlaying = true;
+    let timer = null;
+
+    function renderFrame(idx) {
+      const frame = frames[idx];
+      periodEl.textContent = frame.time;
+      totalEl.textContent = frame.total.toLocaleString();
+      sliderEl.value = idx;
+      sliderIdxEl.textContent = `${idx + 1} / ${frames.length}`;
+
+      myChart.setOption({
+        tooltip: {
+          trigger: "item",
+          triggerOn: "mousemove",
+          formatter: (params) => {
+            if (params.dataType === "edge") {
+              return `${params.data.source} → ${params.data.target}<br/>人數：<b>${params.data.value.toLocaleString()}</b> 人`;
+            }
+            return `${params.name}`;
+          }
+        },
+        series: [{
+          type: "sankey",
+          layout: "none",
+          emphasis: {
+            focus: "adjacency"
+          },
+          nodeAlign: "justify",
+          data: frame.nodes,
+          links: frame.links,
+          lineStyle: {
+            color: "source",
+            curveness: 0.5,
+            opacity: 0.45
+          },
+          label: {
+            fontSize: 13,
+            fontWeight: 600,
+            color: "#1e293b"
+          }
+        }]
+      }, true);
+    }
+
+    function startPlayback() {
+      if (timer) clearInterval(timer);
+      timer = setInterval(() => {
+        currentIdx = (currentIdx + 1) % frames.length;
+        renderFrame(currentIdx);
+      }, 1200);
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      if (isPlaying) {
+        clearInterval(timer);
+        timer = null;
+        isPlaying = false;
+        toggleBtn.textContent = "播放";
+        toggleBtn.classList.add("paused");
+      } else {
+        isPlaying = true;
+        toggleBtn.textContent = "暫停";
+        toggleBtn.classList.remove("paused");
+        startPlayback();
+      }
+    });
+
+    sliderEl.addEventListener("input", (e) => {
+      currentIdx = parseInt(e.target.value, 10);
+      renderFrame(currentIdx);
+    });
+
+    window.addEventListener("resize", () => myChart.resize());
+
+    // 初始渲染並開始自動播放
+    renderFrame(0);
+    startPlayback();
+  </script>
+</body>
+</html>
